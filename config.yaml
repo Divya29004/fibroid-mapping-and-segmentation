@@ -1,0 +1,93 @@
+# ============================================================
+# config.yaml — Central Configuration for Fibroid Segmentation
+# ============================================================
+
+project:
+  name: "Uterine Fibroid Segmentation"
+  version: "1.0.0"
+  description: "Attention U-Net for MRI fibroid segmentation"
+
+# ── Paths ──────────────────────────────────────────────────
+paths:
+  dataset_dir: "dataset"
+  dicom_dir: "dataset/dicom"
+  nifti_dir: "dataset/nifti"
+  masks_dir: "dataset/masks"
+  processed_dir: "dataset/processed"
+  checkpoints_dir: "models/checkpoints"
+  outputs_dir: "outputs"
+  reports_dir: "outputs/reports"
+  masks_output_dir: "outputs/masks"
+  models_dir: "outputs/3d_models"
+
+# ── Preprocessing ──────────────────────────────────────────
+preprocessing:
+  target_size: [256, 256]          # H × W fed to the model
+  target_depth: 64                 # Number of slices
+  normalize_method: "z_score"      # "z_score" | "min_max" | "percentile"
+  clip_percentile: [1, 99]         # Intensity clipping
+  apply_denoise: true
+  denoise_method: "gaussian"       # "gaussian" | "median" | "nlm"
+  denoise_sigma: 0.5
+
+# ── Model ──────────────────────────────────────────────────
+model:
+  architecture: "attention_unet"
+  in_channels: 1
+  out_channels: 1
+  features: [64, 128, 256, 512]
+  dropout: 0.2
+  use_batchnorm: true
+
+# ── Training ───────────────────────────────────────────────
+training:
+  epochs: 100
+  batch_size: 4
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  optimizer: "adam"                # "adam" | "adamw" | "sgd"
+  scheduler: "cosine"              # "cosine" | "step" | "plateau"
+  scheduler_T_max: 100
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  seed: 42
+  num_workers: 4
+  pin_memory: true
+  mixed_precision: true
+  gradient_clip: 1.0
+  early_stopping_patience: 15
+  save_best_only: true
+
+# ── Loss ───────────────────────────────────────────────────
+loss:
+  dice_weight: 0.5
+  bce_weight: 0.5
+  dice_smooth: 1.0
+
+# ── Augmentation ───────────────────────────────────────────
+augmentation:
+  enabled: true
+  horizontal_flip: 0.5
+  vertical_flip: 0.3
+  rotation_limit: 30
+  elastic_alpha: 120
+  elastic_sigma: 6
+  brightness_limit: 0.2
+  contrast_limit: 0.2
+  gaussian_noise_var: 0.01
+
+# ── Inference ──────────────────────────────────────────────
+inference:
+  threshold: 0.5
+  tta: false                        # Test-time augmentation
+  sliding_window: false
+  batch_size: 8
+
+# ── Visualization ──────────────────────────────────────────
+visualization:
+  colormap: "hot"
+  alpha: 0.4
+  surface_method: "marching_cubes"
+  smooth_iterations: 50
+  voxel_spacing: [1.0, 1.0, 1.0]
